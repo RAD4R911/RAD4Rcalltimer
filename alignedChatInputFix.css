@@ -2,3 +2,12 @@
 [class*="rtcConnectionStatus"] {
     height: fit-content !important;
 }
+
+#rad4r-calltimer-panel {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-family: var(--font-code);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}

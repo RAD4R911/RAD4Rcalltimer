@@ -11,6 +11,8 @@ import { React } from "@webpack/common";
 
 import alignedChatInputFix from "./alignedChatInputFix.css?managed";
 
+const PANEL_TIMER_ID = "rad4r-calltimer-panel";
+
 function formatDuration(ms: number) {
     const human = Settings.plugins.RAD4Rcalltimer.format === "human";
 
@@ -38,6 +40,8 @@ export default definePlugin({
     tags: ["Voice", "Utility"],
     authors: [{ name: "RAD4R", id: 755936860932669541n }],
     managedStyle: alignedChatInputFix,
+    panelStartTime: 0,
+    panelInterval: void 0 as NodeJS.Timeout | undefined,
 
     options: {
         format: {
@@ -66,7 +70,40 @@ export default definePlugin({
     }],
 
     start() {
+        this.panelStartTime = Date.now();
+        this.panelInterval = setInterval(() => this.updatePanelTimer(), 1000);
+        this.updatePanelTimer();
         console.log("[RAD4Rcalltimer] Started");
+    },
+
+    stop() {
+        clearInterval(this.panelInterval);
+        document.getElementById(PANEL_TIMER_ID)?.remove();
+    },
+
+    updatePanelTimer() {
+        const panels = document.querySelector("[class*=panels]");
+        if (!panels?.textContent?.includes("Voice Connected")) {
+            document.getElementById(PANEL_TIMER_ID)?.remove();
+            this.panelStartTime = Date.now();
+            return;
+        }
+
+        const labels = Array.from(panels.querySelectorAll<HTMLElement>("*"));
+        const voiceLabel = labels.find(el => el.textContent?.trim() === "Voice Connected");
+        const target = voiceLabel?.parentElement;
+        if (!target)
+            return;
+
+        let timer = document.getElementById(PANEL_TIMER_ID);
+        if (!timer) {
+            timer = document.createElement("div");
+            timer.id = PANEL_TIMER_ID;
+            timer.textContent = "00:00";
+            target.appendChild(timer);
+        }
+
+        timer.textContent = formatDuration(Date.now() - this.panelStartTime);
     },
 
     renderTimer(channelId: string) {
