@@ -65,6 +65,10 @@ export default definePlugin({
         }
     }],
 
+    start() {
+        console.log("[RAD4Rcalltimer] Started");
+    },
+
     renderTimer(channelId: string) {
         return <ErrorBoundary noop>
             <this.Timer channelId={channelId} />
